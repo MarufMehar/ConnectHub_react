@@ -4,6 +4,8 @@ import VideoCalls from "../pages/VideoCalss";
 import Groups   from "../pages/Groups";
 import Friends   from "../pages/Friends";
 import "./dashboard.css";
+import { connectSocket, disconnectSocket, offMessage, onMessage, sendMessage } from "../../socket/socketService";
+import { useEffect } from "react";
 
 const NAV = [
   { to: ".",         icon: "", label: "Chat", end: true },
@@ -19,6 +21,20 @@ export default function Dashboard() {
     localStorage.clear();        
     navigate("/");              
   };
+  useEffect(() => {
+  // connect socket
+  connectSocket();
+
+  // listen message
+  onMessage((data) => {
+    console.log("📩 Received:", data);
+  });
+
+  return () => {
+    offMessage();
+    disconnectSocket();
+  };
+}, []);
 
   return (
     <div className="bf-layout">
@@ -47,6 +63,9 @@ export default function Dashboard() {
 
         {/* ── Sidebar footer with logout ── */}
         <div className="bf-sidebar-footer">
+          <button onClick={() => sendMessage("Hello from Dashboard")}>
+  Test Socket
+</button>
           <div className="bf-user-avatar">A</div>
           <div style={{ flex: 1 }}>
             <span className="bf-user-name">Admin</span>
